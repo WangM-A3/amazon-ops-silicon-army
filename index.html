@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>亚马逊运营硅基军团 · Multi-Agent AI运营平台</title>
+  <meta name="description" content="20个专业AI Agent协同，覆盖选品·Listing·广告·库存·品牌全链路。不需要Amazon账号密码，三层数据架构守护数据安全。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --card2: #1c2128;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-light: #79b8ff;
+      --accent-dim: rgba(88,166,255,0.12);
+      --green: #238636;
+      --green-light: #3fb950;
+      --green-dim: rgba(35,134,54,0.15);
+      --orange: #f0883e;
+      --orange-dim: rgba(240,136,62,0.12);
+      --purple: #bc8cff;
+      --purple-dim: rgba(188,140,255,0.12);
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --muted: #8b949e;
+      --warn: #d29922;
+      --danger: #f85149;
+      --gradient-hero: linear-gradient(135deg, #0d1117 0%, #0a1628 50%, #0d1117 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans SC', 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── 顶部导航 ── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 60px;
+      background: rgba(13,17,23,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-size: 18px; font-weight: 700;
+      color: var(--accent); letter-spacing: -0.5px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-logo-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 14px;
+      transition: color 0.2s; font-weight: 400;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 7px 20px; border-radius: 8px;
+      background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+      border: none; cursor: pointer; transition: all 0.2s; text-decoration: none;
+      font-family: inherit;
+    }
+    .nav-cta:hover { background: #3d8bff; transform: translateY(-1px); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      background: var(--gradient-hero);
+      position: relative; overflow: hidden;
+      padding: 120px 40px 80px;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 20% 50%, rgba(88,166,255,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 400px 300px at 80% 30%, rgba(35,134,54,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+      align-items: center; position: relative; z-index: 1;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 20px;
+      background: var(--accent-dim); border: 1px solid rgba(88,166,255,0.3);
+      font-size: 12px; font-weight: 600; color: var(--accent);
+      margin-bottom: 24px; letter-spacing: 0.5px;
+    }
+    .hero-badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green-light);
+      animation: blink 2s infinite;
+    }
+    .hero-badge.orange {
+      background: var(--orange-dim); border-color: rgba(240,136,62,0.3); color: var(--orange);
+    }
+    .hero-badge.orange .hero-badge-dot { background: var(--orange); animation: none; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .hero h1 {
+      font-size: 52px; font-weight: 800; color: var(--text-bright);
+      line-height: 1.15; letter-spacing: -1px; margin-bottom: 20px;
+    }
+    .hero h1 .highlight {
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero h1 .highlight-orange {
+      background: linear-gradient(90deg, var(--orange), #ffc166);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      font-size: 18px; color: var(--muted); margin-bottom: 24px;
+      line-height: 1.7; font-weight: 300;
+    }
+    .hero-desc-highlight {
+      font-size: 16px; color: var(--orange); font-weight: 600;
+      margin-bottom: 32px; padding: 12px 18px;
+      background: var(--orange-dim); border: 1px solid rgba(240,136,62,0.25);
+      border-radius: 10px; display: inline-block;
+    }
+    .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .btn-primary {
+      padding: 13px 32px; border-radius: 10px;
+      background: var(--accent); color: #fff; font-size: 15px; font-weight: 700;
+      border: none; cursor: pointer; transition: all 0.25s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      font-family: inherit;
+    }
+    .btn-primary:hover { background: #3d8bff; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(88,166,255,0.3); }
+    .btn-primary.orange { background: var(--orange); }
+    .btn-primary.orange:hover { background: #d9732f; box-shadow: 0 8px 24px rgba(240,136,62,0.3); }
+    .btn-ghost {
+      padding: 13px 28px; border-radius: 10px;
+      background: transparent; color: var(--text); font-size: 15px; font-weight: 600;
+      border: 1px solid var(--border); cursor: pointer; transition: all 0.25s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+      font-family: inherit;
+    }
+    .btn-ghost:hover { background: var(--card); border-color: var(--muted); }
+    .hero-stats {
+      display: flex; gap: 40px; margin-top: 48px;
+      padding-top: 32px; border-top: 1px solid var(--border);
+    }
+    .hero-stat-value {
+      font-size: 28px; font-weight: 800; color: var(--text-bright);
+      line-height: 1;
+    }
+    .hero-stat-label {
+      font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 400;
+    }
+    .hero-visual {
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .hero-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .hero-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .hero-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .hero-card-title { font-size: 14px; font-weight: 600; color: var(--muted); }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green-light);
+      animation: blink 2s infinite;
+    }
+    .live-dot.orange { background: var(--orange); animation: none; }
+    .hero-metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .hero-metric { text-align: center; }
+    .hero-metric-val { font-size: 22px; font-weight: 700; color: var(--accent); }
+    .hero-metric-val.green { color: var(--green-light); }
+    .hero-metric-val.orange { color: var(--orange); }
+    .hero-metric-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .hero-ticker {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 18px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .ticker-icon { font-size: 20px; }
+    .ticker-text { font-size: 13px; color: var(--muted); }
+    .ticker-text strong { color: var(--green-light); }
+    .ticker-text strong.orange { color: var(--orange); }
+
+    /* Layer cards */
+    .layer-cards {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .layer-card {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+      transition: border-color 0.2s;
+    }
+    .layer-card:hover { border-color: var(--accent); }
+    .layer-num {
+      width: 28px; height: 28px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .layer-num.l1 { background: var(--green-dim); color: var(--green-light); border: 1px solid rgba(35,134,54,0.3); }
+    .layer-num.l2 { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+    .layer-num.l3 { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(188,140,255,0.3); }
+    .layer-info { flex: 1; }
+    .layer-title { font-size: 13px; font-weight: 700; color: var(--text-bright); }
+    .layer-sub { font-size: 11px; color: var(--muted); }
+    .layer-badge {
+      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    }
+    .layer-badge.green { background: var(--green-dim); color: var(--green-light); }
+    .layer-badge.blue { background: var(--accent-dim); color: var(--accent); }
+    .layer-badge.purple { background: var(--purple-dim); color: var(--purple); }
+
+    /* ── Section通用 ── */
+    .section { padding: 100px 40px; max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 36px; font-weight: 800; color: var(--text-bright);
+      letter-spacing: -0.5px; margin-bottom: 16px; line-height: 1.2;
+    }
+    .section-desc {
+      font-size: 16px; color: var(--muted); margin-bottom: 56px;
+      line-height: 1.7; max-width: 600px;
+    }
+
+    /* ── 数据架构 ── */
+    .arch-section { background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 80px 40px; }
+    .arch-grid { max-width: 1200px; margin: 0 auto; }
+    .arch-layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+    .arch-layer {
+      border-radius: 16px; padding: 32px;
+      border: 1px solid var(--border); position: relative; overflow: hidden;
+    }
+    .arch-layer::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    }
+    .arch-layer.green { background: rgba(35,134,54,0.04); }
+    .arch-layer.green::before { background: var(--green-light); }
+    .arch-layer.blue { background: rgba(88,166,255,0.04); }
+    .arch-layer.blue::before { background: var(--accent); }
+    .arch-layer.purple { background: rgba(188,140,255,0.04); }
+    .arch-layer.purple::before { background: var(--purple); }
+    .arch-layer-num {
+      font-size: 11px; font-weight: 800; letter-spacing: 2px;
+      margin-bottom: 12px; text-transform: uppercase;
+    }
+    .arch-layer.green .arch-layer-num { color: var(--green-light); }
+    .arch-layer.blue .arch-layer-num { color: var(--accent); }
+    .arch-layer.purple .arch-layer-num { color: var(--purple); }
+    .arch-layer-title { font-size: 20px; font-weight: 800; color: var(--text-bright); margin-bottom: 8px; }
+    .arch-layer-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .arch-layer-items { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .arch-layer-items li {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--text); padding: 6px 10px;
+      background: rgba(255,255,255,0.03); border-radius: 6px;
+    }
+    .arch-layer-items li span { font-size: 14px; }
+    .arch-layer-tag {
+      display: inline-block; margin-top: 16px; padding: 3px 10px;
+      border-radius: 6px; font-size: 11px; font-weight: 700;
+    }
+    .arch-layer.green .arch-layer-tag { background: var(--green-dim); color: var(--green-light); border: 1px solid rgba(35,134,54,0.3); }
+    .arch-layer.blue .arch-layer-tag { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+    .arch-layer.purple .arch-layer-tag { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(188,140,255,0.3); }
+
+    /* ── 20 Agent 展示 ── */
+    .agent-tabs { display: flex; gap: 8px; margin-bottom: 40px; flex-wrap: wrap; }
+    .agent-tab {
+      padding: 7px 16px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .agent-tab.active, .agent-tab:hover {
+      background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+    }
+    .agent-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .agent-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 18px;
+      transition: all 0.3s;
+    }
+    .agent-card:hover { transform: translateY(-3px); border-color: rgba(88,166,255,0.4); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .agent-icon { font-size: 28px; margin-bottom: 12px; }
+    .agent-name { font-size: 14px; font-weight: 700; color: var(--text-bright); margin-bottom: 6px; }
+    .agent-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .agent-tag {
+      display: inline-block; margin-top: 10px; padding: 2px 8px;
+      border-radius: 5px; font-size: 10px; font-weight: 700;
+    }
+    .agent-tag.green { background: var(--green-dim); color: var(--green-light); }
+    .agent-tag.blue { background: var(--accent-dim); color: var(--accent); }
+    .agent-tag.orange { background: var(--orange-dim); color: var(--orange); }
+    .agent-tag.purple { background: var(--purple-dim); color: var(--purple); }
+
+    /* ── 定价 ── */
+    .pricing-section { background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+    .pricing-card {
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 40px 36px; position: relative; overflow: hidden;
+      transition: all 0.3s;
+    }
+    .pricing-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(160deg, rgba(88,166,255,0.06) 0%, var(--card) 60%);
+    }
+    .pricing-card.enterprise {
+      border-color: var(--purple);
+      background: linear-gradient(160deg, rgba(188,140,255,0.06) 0%, var(--card) 60%);
+    }
+    .pricing-card.featured::before {
+      content: '最受欢迎'; position: absolute; top: 18px; right: -28px;
+      background: var(--accent); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 4px 36px;
+      transform: rotate(45deg); letter-spacing: 1px;
+    }
+    .pricing-card.enterprise::before {
+      content: '全链路'; position: absolute; top: 18px; right: -28px;
+      background: var(--purple); color: #fff;
+      font-size: 11px; font-weight: 700; padding: 4px 36px;
+      transform: rotate(45deg); letter-spacing: 1px;
+    }
+    .pricing-tier { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+    .pricing-card.enterprise .pricing-tier { color: var(--purple); }
+    .pricing-name { font-size: 22px; font-weight: 800; color: var(--text-bright); margin-bottom: 6px; }
+    .pricing-price { font-size: 44px; font-weight: 800; color: var(--text-bright); line-height: 1; }
+    .pricing-price span { font-size: 16px; font-weight: 400; color: var(--muted); }
+    .pricing-price-sub { font-size: 13px; color: var(--muted); margin-top: 6px; margin-bottom: 24px; }
+    .pricing-agents { font-size: 13px; color: var(--muted); margin-bottom: 24px; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 8px; }
+    .pricing-agents strong { color: var(--text-bright); }
+    .pricing-divider { border: none; border-top: 1px solid var(--border); margin: 0 0 24px; }
+    .pricing-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+    .pricing-features li {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--text);
+    }
+    .pricing-features li::before {
+      content: '✓'; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--green-dim); color: var(--green-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; flex-shrink: 0;
+    }
+    .pricing-features li.dim::before { background: rgba(255,255,255,0.05); color: var(--muted); }
+    .pricing-features li.dim { color: var(--muted); }
+
+    /* ── 工作流 ── */
+    .workflow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .workflow-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px 24px; text-align: center;
+      transition: all 0.3s;
+    }
+    .workflow-card:hover { transform: translateY(-4px); border-color: rgba(88,166,255,0.4); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+    .workflow-icon { font-size: 36px; margin-bottom: 16px; }
+    .workflow-name { font-size: 16px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px; }
+    .workflow-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+    .workflow-steps { font-size: 11px; color: var(--accent); font-weight: 600; }
+    .workflow-time { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* ── CTA ── */
+    .cta-section {
+      padding: 100px 40px;
+      background: linear-gradient(160deg, rgba(88,166,255,0.05) 0%, var(--bg) 50%, rgba(240,136,62,0.04) 100%);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .cta-title { font-size: 42px; font-weight: 800; color: var(--text-bright); margin-bottom: 16px; letter-spacing: -0.5px; }
+    .cta-desc { font-size: 16px; color: var(--muted); margin-bottom: 40px; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+    /* ── 联系 ── */
+    .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 900px; margin: 0 auto; }
+    .contact-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 32px; text-align: center;
+      transition: all 0.3s;
+    }
+    .contact-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .contact-icon { font-size: 36px; margin-bottom: 16px; }
+    .contact-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+    .contact-value { font-size: 15px; font-weight: 700; color: var(--text-bright); word-break: break-all; }
+
+    /* ── 页脚 ── */
+    .footer {
+      padding: 32px 40px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; color: var(--muted);
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+
+    /* ── 动画 ── */
+    .fade-up {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── 响应式 ── */
+    @media (max-width: 1100px) {
+      .agent-grid { grid-template-columns: repeat(3, 1fr); }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 500px; }
+    }
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+      .hero h1 { font-size: 38px; }
+      .arch-layers { grid-template-columns: 1fr; }
+      .workflow-grid { grid-template-columns: 1fr 1fr; }
+      .agent-grid { grid-template-columns: repeat(2, 1fr); }
+      .contact-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 100px 20px 60px; }
+      .section { padding: 60px 20px; }
+      .arch-section { padding: 60px 20px; }
+      .pricing-section { padding: 60px 20px; }
+      .cta-section { padding: 60px 20px; }
+      .hero h1 { font-size: 30px; }
+      .hero-stats { gap: 24px; }
+      .workflow-grid { grid-template-columns: 1fr; }
+      .agent-grid { grid-template-columns: 1fr 1fr; }
+      .footer { flex-direction: column; gap: 8px; text-align: center; }
+    }
+
+    /* 滚动条美化 */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  </style>
+</head>
+<body>
+
+<!-- 导航 -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">📦</div>
+    亚马逊运营硅基军团
+  </div>
+  <div class="nav-links">
+    <a href="#arch">三层架构</a>
+    <a href="#agents">20个Agent</a>
+    <a href="#workflows">工作流</a>
+    <a href="#pricing">定价</a>
+    <a href="#contact">联系</a>
+  </div>
+  <a href="#contact" class="nav-cta">立即咨询</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        Multi-Agent · AI驱动 · 全链路
+      </div>
+      <h1>
+        20个AI Agent<br>
+        替你<span class="highlight">运营</span><br>亚马逊店铺
+      </h1>
+      <p class="hero-desc">
+        亚马逊运营硅基军团——模拟完整运营团队，覆盖选品·Listing·广告·库存·品牌·客服·合规全链路。<br>
+        7×24小时自动运行，从数据中发现问题并生成可执行建议。
+      </p>
+      <div class="hero-desc-highlight">
+        🆕 不需要Amazon账号密码 · 三层数据架构守护数据安全
+      </div>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary orange">
+          🚀 预约演示
+        </a>
+        <a href="#agents" class="btn-ghost">
+          查看20个Agent →
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-value">20</div>
+          <div class="hero-stat-label">个专业Agent</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">0</div>
+          <div class="hero-stat-label">账号密码风险</div>
+        </div>
+        <div>
+          <div class="hero-stat-value">24/7</div>
+          <div class="hero-stat-label">全自动运行</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <span class="hero-card-title">📊 今日运营概览</span>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+            <div class="live-dot"></div> 实时
+          </div>
+        </div>
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <div class="hero-metric-val green" id="acos-val">—</div>
+            <div class="hero-metric-lbl">ACOS</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-val" id="review-val">—</div>
+            <div class="hero-metric-lbl">新增评论</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-val orange" id="inv-val">—</div>
+            <div class="hero-metric-lbl">库存天数</div>
+          </div>
+        </div>
+      </div>
+      <div class="layer-cards">
+        <div class="layer-card">
+          <div class="layer-num l1">L1</div>
+          <div class="layer-info">
+            <div class="layer-title">公开数据层</div>
+            <div class="layer-sub">无需授权 · 即刻使用</div>
+          </div>
+          <div class="layer-badge green">零门槛</div>
+        </div>
+        <div class="layer-card">
+          <div class="layer-num l2">L2</div>
+          <div class="layer-info">
+            <div class="layer-title">用户上传层</div>
+            <div class="layer-sub">报表本地处理 · 数据不外传</div>
+          </div>
+          <div class="layer-badge blue">安全</div>
+        </div>
+        <div class="layer-card">
+          <div class="layer-num l3">L3</div>
+          <div class="layer-info">
+            <div class="layer-title">官方API层</div>
+            <div class="layer-sub">SP-API授权 · OAuth 2.0</div>
+          </div>
+          <div class="layer-badge purple">可选</div>
+        </div>
+      </div>
+      <div class="hero-ticker">
+        <span class="ticker-icon">🛡️</span>
+        <span class="ticker-text">三层数据架构 · <strong class="orange">不碰账号密码</strong> · AES-256加密存储</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 三层数据架构 -->
+<section class="arch-section" id="arch">
+  <div class="arch-grid">
+    <div class="section-label">安全优先 · 信任优先</div>
+    <h2 class="section-title">三层数据架构，告别账号密码风险</h2>
+    <p class="section-desc">不需要用户提供Amazon账号密码，三层架构按需渐进，既保障数据安全，又满足不同深度分析需求。</p>
+    <div class="arch-layers">
+      <div class="arch-layer green">
+        <div class="arch-layer-num">Layer 1 · 公开数据</div>
+        <div class="arch-layer-title">零门槛启动</div>
+        <div class="arch-layer-sub">无需任何授权，即刻获取公开市场情报</div>
+        <ul class="arch-layer-items">
+          <li><span>🔍</span> Best Seller 榜单爬取</li>
+          <li><span>⭐</span> 评论情感分析</li>
+          <li><span>📊</span> 关键词排名追踪</li>
+          <li><span>💰</span> 竞品价格监控</li>
+          <li><span>❓</span> Q&A 需求洞察</li>
+          <li><span>📋</span> ASIN 详情页分析</li>
+        </ul>
+        <div class="arch-layer-tag">✓ 无需注册 · 即开即用</div>
+      </div>
+      <div class="arch-layer blue">
+        <div class="arch-layer-num">Layer 2 · 用户上传</div>
+        <div class="arch-layer-title">本地处理更安全</div>
+        <div class="arch-layer-sub">报表上传后在浏览器本地分析，数据不经过第三方</div>
+        <ul class="arch-layer-items">
+          <li><span>📈</span> 销售报表分析</li>
+          <li><span>🎯</span> PPC 广告报表</li>
+          <li><span>📦</span> FBA 库存报表</li>
+          <li><span>💵</span> 利润报表核算</li>
+          <li><span>🔑</span> Search Terms</li>
+          <li><span>💬</span> 回复模板库</li>
+        </ul>
+        <div class="arch-layer-tag">✓ 数据不外传 · 私有化可选</div>
+      </div>
+      <div class="arch-layer purple">
+        <div class="arch-layer-num">Layer 3 · 官方 API</div>
+        <div class="arch-layer-title">深度能力（可选）</div>
+        <div class="arch-layer-sub">Amazon SP-API 授权，按需开通，全链路合规</div>
+        <ul class="arch-layer-items">
+          <li><span>📦</span> 实时库存同步</li>
+          <li><span>💳</span> 广告投放数据</li>
+          <li><span>📋</span> 订单销售数据</li>
+          <li><span>🏷️</span> Catalog 变体关系</li>
+          <li><span>📊</span> 业务报告生成</li>
+          <li><span>🔐</span> OAuth 2.0 授权</li>
+        </ul>
+        <div class="arch-layer-tag">✓ Token加密 · 随时撤销</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20个Agent展示 -->
+<section class="section" id="agents">
+  <div class="section-label">全链路覆盖</div>
+  <h2 class="section-title">20个专业Agent，模拟完整运营团队</h2>
+  <p class="section-desc">每个Agent专注单一领域，幕僚长（ChiefOfStaff）统一调度，自然语言一句话即可启动复杂任务。</p>
+
+  <!-- 分类标签 -->
+  <div class="agent-tabs" id="agentTabs">
+    <button class="agent-tab active" data-cat="all">全部 (20)</button>
+    <button class="agent-tab" data-cat="select">选品 (2)</button>
+    <button class="agent-tab" data-cat="listing">Listing (3)</button>
+    <button class="agent-tab" data-cat="ads">广告 (2)</button>
+    <button class="agent-tab" data-cat="inventory">库存 (2)</button>
+    <button class="agent-tab" data-cat="pricing">定价 (2)</button>
+    <button class="agent-tab" data-cat="review">评论 (2)</button>
+    <button class="agent-tab" data-cat="brand">品牌 (2)</button>
+    <button class="agent-tab" data-cat="data">数据 (5)</button>
+    <button class="agent-tab" data-cat="cs">客服 (1)</button>
+    <button class="agent-tab" data-cat="compliance">合规 (1)</button>
+  </div>
+
+  <div class="agent-grid" id="agentGrid">
+    <!-- 选品 -->
+    <div class="agent-card fade-up" data-cat="select">
+      <div class="agent-icon">🔍</div>
+      <div class="agent-name">ProductResearchAgent</div>
+      <div class="agent-desc">市场趋势分析、竞品数据挖掘、选品可行性评估</div>
+      <div class="agent-tag green">选品</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="select">
+      <div class="agent-icon">🌊</div>
+      <div class="agent-name">NicheFinderAgent</div>
+      <div class="agent-desc">蓝海细分市场发现、竞争度分析、机会词挖掘</div>
+      <div class="agent-tag green">选品</div>
+    </div>
+    <!-- Listing -->
+    <div class="agent-card fade-up" data-cat="listing">
+      <div class="agent-icon">✍️</div>
+      <div class="agent-name">ListingOptimizerAgent</div>
+      <div class="agent-desc">标题/五点/描述SEO优化、A9算法合规、A/B测试</div>
+      <div class="agent-tag blue">Listing</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="listing">
+      <div class="agent-icon">🔑</div>
+      <div class="agent-name">KeywordResearchAgent</div>
+      <div class="agent-desc">关键词反查、搜索量分析、排名追踪、Search Terms</div>
+      <div class="agent-tag blue">Listing</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="listing">
+      <div class="agent-icon">🎨</div>
+      <div class="agent-name">AContentGeneratorAgent</div>
+      <div class="agent-desc">A+页面内容生成、品牌故事撰写、图表设计建议</div>
+      <div class="agent-tag blue">Listing</div>
+    </div>
+    <!-- 广告 -->
+    <div class="agent-card fade-up" data-cat="ads">
+      <div class="agent-icon">📢</div>
+      <div class="agent-name">PPCManagerAgent</div>
+      <div class="agent-desc">广告Campaign管理、ACOS优化、自动竞价规则</div>
+      <div class="agent-tag orange">广告</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="ads">
+      <div class="agent-icon">🎯</div>
+      <div class="agent-name">SponsoredAdsAgent</div>
+      <div class="agent-desc">SP/SB/SD广告策略组合、投放预算分配、ROI分析</div>
+      <div class="agent-tag orange">广告</div>
+    </div>
+    <!-- 库存 -->
+    <div class="agent-card fade-up" data-cat="inventory">
+      <div class="agent-icon">📦</div>
+      <div class="agent-name">InventoryPlannerAgent</div>
+      <div class="agent-desc">销量预测、安全库存计算、补货计划生成、断货预警</div>
+      <div class="agent-tag blue">库存</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="inventory">
+      <div class="agent-icon">🏭</div>
+      <div class="agent-name">FbaManagerAgent</div>
+      <div class="agent-desc">FBA费用优化、货件管理、IPI分数提升、仓储费控制</div>
+      <div class="agent-tag blue">库存</div>
+    </div>
+    <!-- 定价 -->
+    <div class="agent-card fade-up" data-cat="pricing">
+      <div class="agent-icon">💲</div>
+      <div class="agent-name">PriceOptimizerAgent</div>
+      <div class="agent-desc">竞品价格监控、动态定价建议、边际利润分析</div>
+      <div class="agent-tag green">定价</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="pricing">
+      <div class="agent-icon">⚡</div>
+      <div class="agent-name">RepricingAgent</div>
+      <div class="agent-desc">BuyBox争夺策略、自动调价规则、守价保护机制</div>
+      <div class="agent-tag green">定价</div>
+    </div>
+    <!-- 评论 -->
+    <div class="agent-card fade-up" data-cat="review">
+      <div class="agent-icon">⭐</div>
+      <div class="agent-name">ReviewMonitorAgent</div>
+      <div class="agent-desc">评论监控、差评预警、情感分析、星级追踪</div>
+      <div class="agent-tag orange">评论</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="review">
+      <div class="agent-icon">🌿</div>
+      <div class="agent-name">VINEProgramAgent</div>
+      <div class="agent-desc">Vine计划申请管理、绿标策略、催评时机优化</div>
+      <div class="agent-tag orange">评论</div>
+    </div>
+    <!-- 品牌 -->
+    <div class="agent-card fade-up" data-cat="brand">
+      <div class="agent-icon">🛡️</div>
+      <div class="agent-name">BrandRegistryAgent</div>
+      <div class="agent-desc">品牌注册、侵权投诉、真人评测（Vine）管理</div>
+      <div class="agent-tag purple">品牌</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="brand">
+      <div class="agent-icon">⚔️</div>
+      <div class="agent-name">HijackerDetectorAgent</div>
+      <div class="agent-desc">跟卖实时检测、异常预警、自动赶跟卖策略</div>
+      <div class="agent-tag purple">品牌</div>
+    </div>
+    <!-- 数据分析 -->
+    <div class="agent-card fade-up" data-cat="data">
+      <div class="agent-icon">📊</div>
+      <div class="agent-name">SalesAnalyticsAgent</div>
+      <div class="agent-desc">销售数据仪表盘、业务报表、趋势分析、KPI追踪</div>
+      <div class="agent-tag blue">数据</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="data">
+      <div class="agent-icon">🧮</div>
+      <div class="agent-name">ProfitCalculatorAgent</div>
+      <div class="agent-desc">FBA成本拆解、ROI计算、利润报表、定价策略</div>
+      <div class="agent-tag blue">数据</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="data">
+      <div class="agent-icon">🔗</div>
+      <div class="agent-name">AttributionEngineAgent</div>
+      <div class="agent-desc">5种归因模型、AMC级全漏斗跨渠道归因分析</div>
+      <div class="agent-tag purple">数据</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="data">
+      <div class="agent-icon">🗺️</div>
+      <div class="agent-name">JourneyAnalyzerAgent</div>
+      <div class="agent-desc">客户旅程阶段分析、漏斗追踪、购买路径可视化</div>
+      <div class="agent-tag purple">数据</div>
+    </div>
+    <div class="agent-card fade-up" data-cat="data">
+      <div class="agent-icon">💹</div>
+      <div class="agent-name">ROICalculatorAgent</div>
+      <div class="agent-desc">渠道/Campaign/Keyword ROI、ROAS/ACOS/TACOS计算</div>
+      <div class="agent-tag purple">数据</div>
+    </div>
+    <!-- 客服 -->
+    <div class="agent-card fade-up" data-cat="cs">
+      <div class="agent-icon">💬</div>
+      <div class="agent-name">CustomerServiceAgent</div>
+      <div class="agent-desc">买家消息自动回复、退货处理、客服响应模板</div>
+      <div class="agent-tag orange">客服</div>
+    </div>
+    <!-- 合规 -->
+    <div class="agent-card fade-up" data-cat="compliance">
+      <div class="agent-icon">⚖️</div>
+      <div class="agent-name">ComplianceCheckerAgent</div>
+      <div class="agent-desc">合规检查、政策预警、类目审核、品牌2.0支持</div>
+      <div class="agent-tag purple">合规</div>
+    </div>
+  </div>
+</section>
+
+<!-- 预置工作流 -->
+<section class="section" id="workflows">
+  <div class="section-label">一键启动 · 全自动</div>
+  <h2 class="section-title">4个预置工作流，覆盖核心运营场景</h2>
+  <p class="section-desc">一句话启动端到端业务流程，Agent协同自动完成，数据自动聚合输出报告。</p>
+  <div class="workflow-grid">
+    <div class="workflow-card fade-up">
+      <div class="workflow-icon">🆕</div>
+      <div class="workflow-name">新品上架工作流</div>
+      <div class="workflow-desc">从选品调研到Listing发布，A+内容生成，一气呵成</div>
+      <div class="workflow-steps">选品 → 关键词 → Listing → A+</div>
+      <div class="workflow-time">⏱ ~60s</div>
+    </div>
+    <div class="workflow-card fade-up">
+      <div class="workflow-icon">📈</div>
+      <div class="workflow-name">广告优化工作流</div>
+      <div class="workflow-desc">自动分析广告数据，生成竞价调整和关键词优化方案</div>
+      <div class="workflow-steps">数据 → 竞品 → 策略 → ROI</div>
+      <div class="workflow-time">⏱ ~45s</div>
+    </div>
+    <div class="workflow-card fade-up">
+      <div class="workflow-icon">📦</div>
+      <div class="workflow-name">库存预警工作流</div>
+      <div class="workflow-desc">预测断货日期，计算最优补货量，生成采购建议</div>
+      <div class="workflow-steps">FBA → 预测 → 补货 → 供应</div>
+      <div class="workflow-time">⏱ ~43s</div>
+    </div>
+    <div class="workflow-card fade-up">
+      <div class="workflow-icon">💬</div>
+      <div class="workflow-name">客户服务工作流</div>
+      <div class="workflow-desc">自动分类买家消息，检索最优回复模板，审核后发送</div>
+      <div class="workflow-steps">分类 → 检索 → 回复 → 审核</div>
+      <div class="workflow-time">⏱ ~21s</div>
+    </div>
+  </div>
+</section>
+
+<!-- 定价 -->
+<section class="pricing-section" id="pricing">
+  <div style="max-width:1200px;margin:0 auto">
+    <div style="text-align:center;padding:0 40px 60px">
+      <div class="section-label">透明定价</div>
+      <h2 class="section-title">按需选择，弹性扩展</h2>
+      <p class="section-desc" style="margin-left:auto;margin-right:auto">相比Jungle Scout（$499/月≈¥3,500）、Helium 10（$399/月≈¥2,800），提供中文界面和多Agent协同，年付更享8折优惠。</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- 基础版 -->
+      <div class="pricing-card">
+        <div class="pricing-tier">基础版</div>
+        <div class="pricing-name">起步之选</div>
+        <div class="pricing-price">¥599<span>/月</span></div>
+        <div class="pricing-price-sub">年付85折 · ¥6,114/年</div>
+        <div class="pricing-agents">含 <strong>5个核心Agent</strong>：选品·Listing·广告·库存·定价</div>
+        <hr class="pricing-divider" />
+        <ul class="pricing-features">
+          <li>竞品数据爬取（5个ASIN）</li>
+          <li>关键词排名追踪（10个词）</li>
+          <li>Listing健康度诊断（5个SKU/月）</li>
+          <li>广告报表上传分析</li>
+          <li>库存健康度诊断</li>
+          <li>3个Agent并行任务</li>
+          <li>自然语言基础指令</li>
+          <li class="dim">定时任务</li>
+          <li class="dim">主动预警推送</li>
+          <li class="dim">多店铺管理</li>
+          <li class="dim">API接口</li>
+          <li class="dim">私有化部署</li>
+        </ul>
+        <a href="#contact" class="btn-ghost" style="width:100%;justify-content:center">立即咨询</a>
+      </div>
+      <!-- 专业版 -->
+      <div class="pricing-card featured">
+        <div class="pricing-tier">专业版</div>
+        <div class="pricing-name">成长卖家首选</div>
+        <div class="pricing-price">¥2,999<span>/月</span></div>
+        <div class="pricing-price-sub">年付82折 · ¥29,510/年</div>
+        <div class="pricing-agents">含 <strong>15个专业Agent</strong>：全链路覆盖+IM调度+竞品分析</div>
+        <hr class="pricing-divider" />
+        <ul class="pricing-features">
+          <li>竞品数据爬取（20个ASIN）</li>
+          <li>关键词排名追踪（50个词）</li>
+          <li>Listing健康度诊断（50个SKU/月）</li>
+          <li>广告报表+竞价策略建议</li>
+          <li>销量预测（30天）+补货计划</li>
+          <li>差评预警推送（Email+微信）</li>
+          <li>5个Agent并行任务</li>
+          <li>定时任务 + 主动预警</li>
+          <li>竞品Q&A分析+黑马预警</li>
+          <li>多店铺管理（3个店铺）</li>
+          <li class="dim">API接口</li>
+          <li class="dim">私有化部署</li>
+        </ul>
+        <a href="#contact" class="btn-primary" style="width:100%;justify-content:center">立即咨询</a>
+      </div>
+      <!-- 企业版 -->
+      <div class="pricing-card enterprise">
+        <div class="pricing-tier">企业版</div>
+        <div class="pricing-name">规模化运营</div>
+        <div class="pricing-price">¥29,999<span>/月</span></div>
+        <div class="pricing-price-sub">年付80折 · ¥287,990/年</div>
+        <div class="pricing-agents">含 <strong>全部20个Agent</strong>+首席幕僚长+GEO可见性+错误自进化</div>
+        <hr class="pricing-divider" />
+        <ul class="pricing-features">
+          <li>竞品数据爬取（不限ASIN）</li>
+          <li>关键词排名追踪（不限词）</li>
+          <li>Listing健康度诊断（不限SKU）</li>
+          <li>SP-API广告数据同步+自动竞价</li>
+          <li>销量预测（90天）+补货计划</li>
+          <li>全渠道预警推送</li>
+          <li>10个Agent并行任务</li>
+          <li>定时任务 + 主动预警</li>
+          <li>API接口 + Webhook集成</li>
+          <li>多店铺管理（10个+）</li>
+          <li>私有化部署（可选）</li>
+          <li>专属客户成功经理 + SLA 99.9%</li>
+        </ul>
+        <a href="#contact" class="btn-primary" style="width:100%;justify-content:center;background:var(--purple)">立即咨询</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="cta-title">让AI Agent成为你的<br>亚马逊运营团队</h2>
+  <p class="cta-desc">无需管理、无需培训、7×24小时自动运行。接入现有ERP和运营流程，从第一天起降本增效。</p>
+  <div class="hero-actions" style="justify-content:center">
+    <a href="#contact" class="btn-primary orange" style="font-size:16px;padding:15px 40px">
+      🚀 预约免费演示
+    </a>
+  </div>
+</section>
+
+<!-- 联系 -->
+<section class="section" id="contact">
+  <div class="section-label">联系我们</div>
+  <h2 class="section-title">开始你的AI运营之旅</h2>
+  <p class="section-desc">提供免费30分钟产品演示，定制化方案咨询。</p>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <div class="contact-icon">💬</div>
+      <div class="contact-label">微信</div>
+      <div class="contact-value">silicon_army</div>
+    </div>
+    <div class="contact-card">
+      <div class="contact-icon">📞</div>
+      <div class="contact-label">电话</div>
+      <div class="contact-value">189-5815-3509</div>
+    </div>
+    <div class="contact-card">
+      <div class="contact-icon">🌐</div>
+      <div class="contact-label">官网</div>
+      <div class="contact-value">siliconarmy.ai</div>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer class="footer">
+  <div>© 2025 亚马逊运营硅基军团 · Silicon Army</div>
+  <div>
+    Powered by <a href="https://world.coze.site" target="_blank">Agent World</a> ·
+    Multi-Agent AI Platform
+  </div>
+</footer>
+
+<script>
+  // Hero模拟数据
+  function animateHeroMetrics() {
+    const acosEl = document.getElementById('acos-val');
+    const reviewEl = document.getElementById('review-val');
+    const invEl = document.getElementById('inv-val');
+    if (acosEl) {
+      setTimeout(() => { acosEl.textContent = '23.5%'; }, 600);
+      setTimeout(() => { reviewEl.textContent = '+12'; }, 900);
+      setTimeout(() => { invEl.textContent = '18天'; }, 1200);
+    }
+  }
+  animateHeroMetrics();
+
+  // 滚动动画
+  const fadeEls = document.querySelectorAll('.fade-up');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => { entry.target.classList.add('visible'); }, i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  fadeEls.forEach(el => observer.observe(el));
+
+  // Agent分类过滤
+  const tabs = document.querySelectorAll('.agent-tab');
+  const cards = document.querySelectorAll('.agent-card');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const cat = tab.dataset.cat;
+      cards.forEach(card => {
+        if (cat === 'all' || card.dataset.cat === cat) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>
